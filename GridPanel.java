@@ -1,6 +1,7 @@
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 
 public class GridPanel extends JPanel {
 
@@ -10,13 +11,15 @@ public class GridPanel extends JPanel {
 
     Node[][] grid;
 
+    Node startNode = null;
+    Node endNode = null;
+
     public GridPanel() {
 
         grid = new Node[ROWS][COLS];
 
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
-
                 grid[row][col] = new Node(row, col);
             }
         }
@@ -26,6 +29,45 @@ public class GridPanel extends JPanel {
         );
 
         setBackground(Color.WHITE);
+
+        addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+
+                int col = e.getX() / CELL_SIZE;
+                int row = e.getY() / CELL_SIZE;
+
+                if (row >= ROWS || col >= COLS) {
+                    return;
+                }
+
+                Node node = grid[row][col];
+
+                if (startNode == null) {
+
+                    startNode = node;
+                    node.isStart = true;
+
+                } else if (endNode == null) {
+
+                    if (node == startNode) {
+                        return;
+                    }
+
+                    endNode = node;
+                    node.isEnd = true;
+
+                } else {
+
+                    if (node != startNode && node != endNode) {
+                        node.isWall = !node.isWall;
+                    }
+                }
+
+                repaint();
+            }
+        });
     }
 
     @Override
@@ -36,15 +78,28 @@ public class GridPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
 
         for (int row = 0; row < ROWS; row++) {
+
             for (int col = 0; col < COLS; col++) {
+
+                Node node = grid[row][col];
 
                 int x = col * CELL_SIZE;
                 int y = row * CELL_SIZE;
 
-                g2.setColor(Color.WHITE);
+                if (node.isStart) {
+                    g2.setColor(Color.GREEN);
+                } else if (node.isEnd) {
+                    g2.setColor(Color.RED);
+                } else if (node.isWall) {
+                    g2.setColor(Color.BLACK);
+                } else {
+                    g2.setColor(Color.WHITE);
+                }
+
                 g2.fillRect(x, y, CELL_SIZE, CELL_SIZE);
 
                 g2.setColor(Color.GRAY);
+
                 g2.drawRect(x, y, CELL_SIZE, CELL_SIZE);
             }
         }
