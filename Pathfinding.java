@@ -9,15 +9,36 @@ public abstract class Pathfinding {
     protected int rows;
     protected int cols;
 
+    protected ArrayList<Node> visitedOrder;
+
     public Pathfinding(Node[][] grid) {
 
         this.grid = grid;
 
         rows = grid.length;
         cols = grid[0].length;
+
+        visitedOrder = new ArrayList<>();
     }
 
     public abstract boolean findPath(Node start, Node end);
+
+    public ArrayList<Node> getVisitedOrder() {
+        return visitedOrder;
+    }
+
+    protected void resetGridData() {
+
+        visitedOrder.clear();
+
+        for (int row = 0; row < rows; row++) {
+
+            for (int col = 0; col < cols; col++) {
+
+                grid[row][col].resetSearchData();
+            }
+        }
+    }
 
     protected ArrayList<Node> getNeighbors(Node current) {
 
