@@ -1,3 +1,4 @@
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -9,9 +10,15 @@ public class ControlPanel extends JPanel {
     JButton resetButton;
     JButton clearButton;
 
-    public ControlPanel() {
+    JLabel statsLabel;
 
-        setLayout(new FlowLayout());
+    public ControlPanel(GridPanel gridPanel) {
+
+        setLayout(new BorderLayout());
+
+        JPanel buttonPanel = new JPanel(
+                new FlowLayout(FlowLayout.CENTER)
+        );
 
         algorithmBox = new JComboBox<>(new String[]{
                 "BFS",
@@ -24,11 +31,49 @@ public class ControlPanel extends JPanel {
         resetButton = new JButton("Reset");
         clearButton = new JButton("Clear Walls");
 
-        add(new JLabel("Algorithm:"));
-        add(algorithmBox);
+        buttonPanel.add(new JLabel("Algorithm:"));
+        buttonPanel.add(algorithmBox);
+        buttonPanel.add(runButton);
+        buttonPanel.add(resetButton);
+        buttonPanel.add(clearButton);
 
-        add(runButton);
-        add(resetButton);
-        add(clearButton);
+        statsLabel = new JLabel(
+                "Visited: 0 | Path Length: 0",
+                SwingConstants.CENTER
+        );
+
+        add(buttonPanel, BorderLayout.CENTER);
+        add(statsLabel, BorderLayout.SOUTH);
+
+        runButton.addActionListener(e -> {
+
+            String algorithm =
+                    (String) algorithmBox.getSelectedItem();
+
+            gridPanel.runAlgorithm(algorithm);
+
+            statsLabel.setText(
+                    "Visited: " + gridPanel.getVisitedCount()
+                            + " | Path Length: " + gridPanel.getPathLength()
+            );
+        });
+
+        resetButton.addActionListener(e -> {
+
+            gridPanel.resetGrid();
+
+            statsLabel.setText(
+                    "Visited: 0 | Path Length: 0"
+            );
+        });
+
+        clearButton.addActionListener(e -> {
+
+            gridPanel.clearWalls();
+
+            statsLabel.setText(
+                    "Visited: 0 | Path Length: 0"
+            );
+        });
     }
 }
