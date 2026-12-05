@@ -1,9 +1,22 @@
+
 import java.util.ArrayList;
 import java.util.PriorityQueue;
 
 public class Dijkstra extends Pathfinding {
 
     private ArrayList<Node> finalPath;
+
+    private static class NodeEntry {
+
+        Node node;
+        double distance;
+
+        NodeEntry(Node node, double distance) {
+
+            this.node = node;
+            this.distance = distance;
+        }
+    }
 
     public Dijkstra(Node[][] grid) {
 
@@ -12,39 +25,38 @@ public class Dijkstra extends Pathfinding {
         finalPath = new ArrayList<>();
     }
 
+    @Override
     public boolean findPath(Node start, Node end) {
+
+        resetGridData();
+        finalPath.clear();
 
         if (start == null || end == null) {
             return false;
         }
 
-        finalPath.clear();
-
-        for (int row = 0; row < rows; row++) {
-
-            for (int col = 0; col < cols; col++) {
-
-                grid[row][col].resetSearchData();
-            }
-        }
-
-        PriorityQueue<Node> queue = new PriorityQueue<>(
-                (a, b) -> Double.compare(a.distance, b.distance)
-        );
+        PriorityQueue<NodeEntry> queue =
+                new PriorityQueue<>(
+                        (a, b) -> Double.compare(a.distance, b.distance)
+                );
 
         start.distance = 0;
 
-        queue.add(start);
+        queue.add(new NodeEntry(start, 0));
 
         while (!queue.isEmpty()) {
 
-            Node current = queue.poll();
+            NodeEntry entry = queue.poll();
+
+            Node current = entry.node;
 
             if (current.isVisited) {
                 continue;
             }
 
             current.isVisited = true;
+
+            visitedOrder.add(current);
 
             if (current == end) {
 
@@ -67,7 +79,9 @@ public class Dijkstra extends Pathfinding {
 
                         neighbor.parent = current;
 
-                        queue.add(neighbor);
+                        queue.add(
+                                new NodeEntry(neighbor, newDistance)
+                        );
                     }
                 }
             }
